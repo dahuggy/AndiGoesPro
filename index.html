@@ -66,9 +66,18 @@
   #start .stack { display:flex; gap:14px; flex-wrap:wrap; pointer-events:auto; }
   #start .best { margin:min(4vh,24px) 0 0; font-size:15px; font-weight:600; min-height:1.3em; }
 
+  #start p, #start .best:not(:empty), #who label { background:var(--cream); border-radius:14px; padding:6px 14px; box-shadow:0 3px 0 rgba(59,74,90,.14); }
+  #who label { width:max-content; }
   #start .stack { max-width:min(62vw, 640px); }
   #start.menu h1 { font-size:min(7vw, 16.5vh); }
-  #start.menu .stack { gap:12px; } #start.menu .btn { padding:10px 20px; }
+  #start.menu p { max-width:min(44vw, 500px); text-wrap:balance; }    /* leaves the golfers on the right in view */
+  #start.menu .stack { flex-direction:column; flex-wrap:nowrap; gap:min(1.8vh, 12px); width:min(34vw, 270px); }
+  #start.menu .btn { height:clamp(30px, 9.6vh, 48px); padding:0 20px; }
+  @media (max-height:430px) {                                /* phones: title and message on one line each */
+    #start.menu h1 { font-size:11vh; max-width:none; } #start.menu p { max-width:none; margin:8px 0; padding:4px 12px; }
+    #start.menu .btn { font-size:15px; box-shadow:0 2px 0 #c9d6b6; } #start.menu .btn.gold { box-shadow:0 2px 0 #d39a2a; }
+    #start.menu .best { margin-top:8px; font-size:13px; padding:3px 12px; }
+  }
   #who { pointer-events:auto; max-width:min(60vw, 560px); }
   #who label { display:block; font-size:19px; font-weight:800; margin-bottom:8px; }
   #who form { display:flex; gap:10px; }
@@ -128,6 +137,19 @@
   .card .stack { display:grid; gap:12px; margin-top:16px; }
   .btn { padding:12px 26px; border-radius:18px; font-size:17px; font-weight:700; background:#e6edda; box-shadow:0 4px 0 #c9d6b6; }
   .btn.primary { background:var(--accent); color:#3a1512; box-shadow:0 4px 0 var(--accent-dark); }
+  .btn.gold { background:linear-gradient(#ffe08a, #ffc845); color:#4a3208; box-shadow:0 4px 0 #d39a2a; }
+  #cup .card { border:4px solid #ffd166; }
+  #cup .rivals { font-size:14px; color:#657484; }
+  #boardList h3 { font-size:15px; margin:8px 0 2px; text-align:left; }
+
+  #reveal { position:fixed; inset:0; text-align:center; color:var(--cream); pointer-events:none; }
+  #reveal button { pointer-events:auto; }
+  #revealHead { position:absolute; left:70px; right:70px; top:calc(4vh + env(safe-area-inset-top)); }
+  #reveal h2 { font-size:min(6vw, 11vh, 64px); line-height:1.05; font-weight:900; color:#ffd166; text-shadow:0 .06em 0 rgba(0,0,0,.3); }
+  #reveal p { margin-top:1vh; font-size:clamp(15px, 3.2vh, 24px); font-weight:700; }
+  #giftBtn { position:absolute; left:50%; top:27vh; bottom:13vh; width:min(62vh, 60vw); transform:translateX(-50%); background:none; border-radius:32px; }
+  #giftBtn:focus-visible { outline-color:rgba(255,209,102,.6); }
+  #revealNext { position:absolute; left:50%; bottom:calc(3vh + env(safe-area-inset-bottom)); margin-left:-80px; width:160px; }
   .btn:active { transform:translateY(3px); box-shadow:none; }
   #rotate { background:#bfe6ee; text-align:center; font-size:20px; font-weight:700; z-index:9; }
   #rotate .phone { width:62px; height:108px; border:6px solid var(--ink); border-radius:16px; margin:0 auto 34px; animation:turn 2.4s ease-in-out infinite; }
@@ -152,7 +174,7 @@
   <div id="who"><form id="whoForm" autocomplete="off"><div><label for="nameInput" id="whoLabel"></label>
     <div style="display:flex;gap:10px"><input id="nameInput" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="btn primary" id="whoBtn" type="submit"></button></div></div></form>
     <div id="known"></div></div>
-  <div class="stack" id="mainMenu"><button class="btn primary" id="cupBtn"></button><button class="btn" id="newBtn"></button><button class="btn" id="trainBtn"></button>
+  <div class="stack" id="mainMenu"><button class="btn gold" id="cupBtn"></button><button class="btn" id="newBtn"></button>
     <button class="btn" id="customBtn"></button><button class="btn" id="boardBtn"></button><button class="btn" id="switchBtn"></button></div>
   <div class="best" id="startBest"></div>
 </div>
@@ -167,17 +189,21 @@
   <h2 id="finalTitle"></h2><div class="msg" id="finalMsg"></div><div class="total" id="finalTotal"></div>
   <div class="stack"><button class="btn primary" id="replayBtn"></button><button class="btn" id="homeBtn"></button></div>
 </div>
+<div id="reveal" hidden>
+  <div id="revealHead" role="status"><h2 id="revealTitle"></h2><p id="revealText"></p></div>
+  <button id="giftBtn"></button><button class="btn gold" id="revealNext"></button>
+</div>
 <div id="hint" hidden></div>
 <div id="toast" role="status"></div>
 
 <div id="menu" class="overlay" hidden><div class="card">
   <h2 id="menuTitle"></h2>
-  <div class="stack"><button class="btn primary" id="resumeBtn"></button><button class="btn" id="restartBtn"></button><button class="btn" id="quitBtn"></button></div>
+  <div class="stack"><button class="btn primary" id="resumeBtn"></button><button class="btn" id="quitBtn"></button></div>
 </div></div>
 
 <div id="result" class="overlay" hidden><div class="card">
   <h2 id="resTitle"></h2><p id="resText"></p><table id="resTable"></table>
-  <div class="btns"><button class="btn primary" id="againBtn"></button><button class="btn" id="resHome"></button></div>
+  <div class="btns"><button class="btn primary" id="againBtn"></button></div>
 </div></div>
 
 <div id="board" class="overlay" hidden><div class="card" id="boardCard">
@@ -187,7 +213,7 @@
 
 <div id="cup" class="overlay" hidden><div class="card">
   <canvas id="prizeCanvas" width="390" height="540"></canvas>
-  <div><h2 id="cupTitle"></h2><p id="cupText"></p><div class="btns"><button class="btn primary" id="cupGo"></button><button class="btn" id="cupBack"></button></div></div>
+  <div><h2 id="cupTitle"></h2><p id="cupText"></p><p class="rivals" id="cupRivals"></p><div class="btns"><button class="btn gold" id="cupGo"></button><button class="btn" id="cupBack"></button></div></div>
 </div></div>
 
 <div id="rotate" class="overlay" hidden><div><div class="phone"></div><span id="rotateText"></span></div></div>
@@ -215,17 +241,19 @@ const CONFIG = {
 
   // --- Tournament -----------------------------------------------------------
   tournament: {
+    holes: [1, 3, 6],                       // which holes are played, in this order
     // over: final score compared with par, picked at random between these two.
     // Lower numbers = stronger rivals. A tie at the top counts as a win.
     rivals: [
-      { name: 'Birdie-Brigitte', over: [1, 4] },
-      { name: 'Putt-Petra',      over: [2, 6] },
-      { name: 'Bunker-Beni',     over: [4, 8] },
-      { name: 'Slice-Seppi',     over: [6, 11] },
+      { name: 'Birdie-Brigitte', over: [1, 2] },
+      { name: 'Putt-Petra',      over: [1, 3] },
+      { name: 'Bunker-Beni',     over: [2, 4] },
+      { name: 'Slice-Seppi',     over: [3, 6] },
     ],
-    prize: 'ein neues Golfbag',             // main prize, only for Andi
+    // The prize stays secret until the present is opened after a win.
+    prize: 'Ein neues Golfbag!',            // main prize, only for Andi
     prizeWon: 'Das neue Golfbag gehört dir!',
-    guestPrize: 'der goldene Pokal',        // what everybody else plays for
+    guestPrize: 'Der goldene Pokal!',       // what everybody else plays for
     guestPrizeWon: 'Der goldene Pokal gehört dir!',
   },
 
@@ -272,7 +300,6 @@ const CONFIG = {
   // --- Controls and camera --------------------------------------------------
   previewSeconds: .8,      // length of the dotted preview for swings
   puttPreviewSeconds: 1.2, // … and for putts
-  trainingPreviewSeconds: 2.4, // longer preview in training mode
   cancelRadius: 22,        // release this close to the start (px) = cancel
   viewHeight: 430,         // smaller = everything appears bigger
 };
@@ -282,21 +309,21 @@ const CONFIG = {
    ====================================================================== */
 const TEXT = {
   hole: 'Loch', par: 'Par', strokes: 'Schläge', distance: 'Zum Loch', wind: 'Wind',
-  menu: 'Menü', pause: 'Pause', resume: 'Weiterspielen', restart: 'Loch neu starten', again: 'Nochmals spielen',
-  newGame: 'Freie Runde', customize: 'Figur gestalten', training: 'Training', cup: 'Turnier', board: 'Rangliste', switchName: 'Name wechseln',
+  menu: 'Menü', pause: 'Pause', resume: 'Weiterspielen', again: 'Nochmals spielen',
+  newGame: 'Freie Runde', customize: 'Figur gestalten', cup: 'Turnier', board: 'Rangliste', switchName: 'Name wechseln',
   who: 'Wer spielt?', go: 'Los!', start: 'Los geht’s', namePlaceholder: 'Dein Name', hello: n => `Hallo ${n}!`, createFor: n => `Figur für ${n}`,
-  hintSand: 'Im Sand fliegt der Ball nur etwa halb so weit. Zieh kräftig!', hintRough: 'Im hohen Gras geht etwas Kraft verloren.',
-  hintFairway: 'Flach zurückziehen gibt einen flachen Schlag, steil einen hohen.', hintDrop: 'Der Ball liegt jetzt neben dem Wasser. Das kostet einen Strafschlag.',
-  trainAgain: 'Nochmals üben', trainDone: 'Gut gemacht! Bereit fürs Turnier?',
-  cupText: (n, prize) => `Sechs Löcher gegen ${n} Gegner. Wer gewinnt, holt sich den Hauptpreis: ${prize}.`,
+  cupTitle: 'Das grosse Turnier', cupGoal: n => `Gewinne das ${n}-Loch-Turnier und hol dir den Hauptpreis!`,
+  cupText: n => `Spiel das ${n}-Loch-Turnier und gewinne den grossen Hauptpreis! Was im Geschenk steckt, erfährt nur, wer auf Platz 1 landet.`,
+  cupRivals: names => `Deine Gegner: ${names.join(', ')}`, holeOf: (i, n) => i === n ? `Finale! Loch ${i} von ${n}` : `Loch ${i} von ${n}`,
+  revealText: 'Der Hauptpreis gehört dir. Tippe auf das Geschenk!', openGift: 'Geschenk öffnen', ceremony: 'Zur Siegerehrung', holes: n => `${n} Löcher`,
   cupLostOwned: 'Dein Golfbag hast du ja schon. Gleich nochmals?',
-  place: n => `${n}. Platz`, cupWon: 'Turniersieg!', cupLost: prize => `Der Hauptpreis wartet noch: ${prize}. Gleich nochmals?`, onward: 'Weiter', cupAgain: 'Turnier wiederholen',
+  place: n => `${n}. Platz`, cupWon: 'Turniersieg!', cupLost: 'Das Geschenk mit dem Hauptpreis bleibt noch zu. Gleich nochmals?', onward: 'Weiter', cupAgain: 'Turnier wiederholen',
   guestTitle: n => `Bravo, ${n}!`, guestMsg: 'Geschafft!',
   boardHead: ['Rang', 'Name', 'Schläge', 'Zu Par', 'Modus', 'Datum'], boardEmpty: 'Noch keine Runde gespielt. Wer macht den Anfang?', boardRank: n => `Platz ${n} in der Rangliste`,
   modeCup: 'Turnier', modeCupWon: 'Turniersieg', modeRound: 'Runde', reset: 'Alles zurücksetzen', resetSure: 'Wirklich alles löschen?', home: 'Hauptmenü', next: 'Nächstes Loch', party: 'Zur Feier!',
   save: 'Speichern', back: 'Zurück', random: 'Zufällig', soundOn: 'Ton einschalten', soundOff: 'Ton ausschalten',
   total: 'Total', record: 'Neuer Rekord!', calm: 'still',
-  best: n => `Bestes Resultat: ${n} Schläge`,
+  best: list => 'Bestes Resultat: ' + list.map(([holes, n]) => `${n} Schläge (${holes} Löcher)`).join(' · '),
   finalTotal: (n, par) => `${n} Schläge · ${n === par ? 'genau Par' : Math.abs(n - par) + (n < par ? ' unter Par' : ' über Par')}`,
   rotate: 'Bitte dreh dein Handy ins Querformat',
   hintSwing: 'Zieh zurück, um zu zielen, und lass los. Zum Abbrechen zurück zum Startpunkt.',
@@ -409,16 +436,11 @@ const HOLES = [
   },
 ];
 
-/* The practice hole for training mode; same format as above. */
-const TRAINING = {
-  name: 'Übungswiese', label: 'Training', flag: 'T', theme: 'meadow', par: 3, wind: 0, tee: 120, cup: 1190,
-  terrain: [[-700,150],[-350,95],[0,60],[240,60],[530,56],[595,42],[628,-12],[690,-12],[722,42],[790,54],[890,54],[948,30],[1012,54],[1190,50],[1330,56],[1430,85],[1650,150],[2100,185]],
-  surfaces: [[70,190,'tee'],[190,560,'fairway'],[600,720,'sand'],[750,900,'fairway'],[900,1005,'sand'],[1020,1345,'green']],
-  water: [[590,735,30]],
-  scenery: [
-    ['tree',-150,1.2],['tree',-40,1],['sign',52,1],['bag',12,1],['flowers',250,1],['board',420,1,'30 m'],['tree',500,1],['reeds',600,.8],['reeds',722,.9],
-    ['board',820,1,'70 m'],['bush',900,.7],['flowers',1010,.8],['bench',1390,1],['tree',1470,1.1],['tree',1590,1.2],
-  ],
+/* The driving range behind the start screen; the other golfers are drawn by drawRange. */
+const RANGE = {
+  name: 'Driving Range', theme: 'meadow', par: 3, wind: 0, tee: 120, cup: 2600,
+  terrain: [[-2000,60],[0,60],[1500,60],[3000,60]], surfaces: [[-2000,3000,'fairway']], water: [],
+  scenery: [['flowers',150,.8],['bag',438,.8],['flowers',590,.7]],
 };
 
 /* Colours and backdrop for each hole.
@@ -518,6 +540,7 @@ const sound = {
   splash() { this.noise(700, 2300, .5, .6); this.tone(420, 130, .28, .3); [.18, .3, .4].forEach((d, i) => this.tone(480 + i * 130, 900 + i * 120, .08, .12, 'sine', d)); },
   out() { this.tone(330, 300, .16, .22, 'triangle'); this.tone(260, 220, .28, .22, 'triangle', .17); },
   fanfare() { [[392, 0], [523, .14], [659, .28], [784, .42], [659, .62], [1047, .76]].forEach(([f, d], i) => { this.tone(f, f, i === 5 ? .8 : .2, .3, 'triangle', d); this.tone(f / 2, f / 2, i === 5 ? .8 : .2, .14, 'square', d); }); },
+  drumroll(dur) { for (let t = 0; t < dur; t += .055) this.noise(240, 170, .07, .1 + .4 * t / dur, t); },
   holed() { this.tone(300, 120, .14, .45); [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, f, .34, .24, 'triangle', .2 + i * .09)); },
   birthday() {
     if (!this.ctx) return;
@@ -651,9 +674,11 @@ let H, ball, golfer, theme;
 let screen_ = 'start';                 // start, custom, game, final
 let state = 'intro', stateT = 0;       // in the game: intro, aim, swing, fly, settle, walk, sunk, done
 let scores = [], introLen = 2.6, rainT = 0;
-let mode = 'round';                    // round, training, cup
+let mode = 'round';                    // round, cup
 let player = null;                     // { key, name, vip, look, bag }
-let creating = false, cup = null, trophy = false, wasDropped = false, landX = 0;
+let course = HOLES;                    // the holes being played: all of them, or the tournament's
+let reveal = null;                     // the present after a tournament win: { t, open, done, bits, next }
+let creating = false, cup = null, trophy = false, landX = 0;
 let look = loadLook();                 // the golfer used everywhere
 let strokes = 0, shotFrom = 0, aim = null, drag = null;
 let paused = false, portrait = false, now = 0, puttHintSeen = false, finishTimer = 0;
@@ -677,6 +702,7 @@ function isAndi(name) {
   return CONFIG.andiNames.map(plain).some(a => n === a || a.length >= 6 && n.length >= 5 && editDistance(n, a) <= 2);
 }
 function savePlayer() {
+  andiCache = null;
   const all = store.get('players') || {}; delete all[player.key];       // newest last
   all[player.key] = { name: player.name, look: player.look, bag: player.bag }; store.set('players', all);
 }
@@ -690,14 +716,19 @@ function login(raw) {
   else { look = loadLook(); goCustom(true); }             // new guests design their golfer first
 }
 const board = () => store.get('board') || [];
-/* Adds a finished round and returns its rank. */
+const entryHoles = e => e.holes || HOLES.length;         // older entries were always full rounds
+const bestOf = holes => board().find(e => e.key === player.key && entryHoles(e) === holes);
+/* Adds a finished round and returns its rank among rounds of the same length. */
 function addToBoard(total, won) {
-  const e = { key: player.key, name: player.name, total, mode, won, date: Date.now() }, all = board();
+  const e = { key: player.key, name: player.name, total, mode, won, holes: course.length, par: coursePar(), date: Date.now() }, all = board(), seen = {};
   let i = all.findIndex(o => o.total > total); if (i < 0) i = all.length;
-  all.splice(i, 0, e); store.set('board', all.slice(0, 50));
-  return i + 1;
+  all.splice(i, 0, e);
+  store.set('board', all.filter(o => (seen[entryHoles(o)] = (seen[entryHoles(o)] || 0) + 1) <= 50));
+  return all.filter(o => entryHoles(o) === e.holes).indexOf(e) + 1;
 }
 
+let andiCache = null;
+const andiLook = () => andiCache || (andiCache = loadLook(((store.get('players') || {}).vip || {}).look));
 function loadLook(saved) {
   const l = { ...CONFIG.golfer }; saved = saved || {};
   for (const k in OPTIONS) {
@@ -709,7 +740,7 @@ function loadLook(saved) {
 
 /* ---------- screens ---------- */
 function showScreen(name) {
-  screen_ = name; paused = false; cancelDrag(); hideToast(); showHint(null);
+  screen_ = name; paused = false; reveal = null; $('reveal').hidden = true; cancelDrag(); hideToast(); showHint(null);
   $('start').hidden = name !== 'start';
   $('custom').hidden = $('customTitle').hidden = name !== 'custom';
   $('final').hidden = name !== 'final';
@@ -717,20 +748,21 @@ function showScreen(name) {
   $('menu').hidden = $('result').hidden = $('board').hidden = $('cup').hidden = true;
   if (name !== 'final') sound.stopTune();
 }
-function placeGolfer(hole, x) {
-  H = buildHole(HOLES[hole]); H.index = hole; theme = THEMES[H.def.theme];
+function placeGolfer(def, x, index = 0) {
+  H = buildHole(def); H.index = index; theme = THEMES[H.def.theme];
   ball = newBall(H, x + 8); trail = []; particles = []; aim = null;
   golfer = { x, face: 1, mode: 'idle', arm: .17, wrist: 0, phase: 0, t: 0, target: null };
 }
 const sum = a => a.reduce((x, y) => x + y, 0);
-const coursePar = () => sum(HOLES.map(h => h.par));
+const coursePar = () => sum(course.map(h => h.par));
 function goStart() {
-  showScreen('start'); placeGolfer(0, 468); setState('menu'); snapCamera();
+  showScreen('start'); placeGolfer(RANGE, 468); setState('menu'); snapCamera();
   $('start').classList.toggle('menu', !!player);
   $('who').hidden = !!player; $('mainMenu').hidden = !player; $('switchBtn').textContent = TEXT.switchName;
-  $('tagline').textContent = player ? TEXT.hello(player.name) : CONFIG.tagline;
-  const best = player && board().find(e => e.key === player.key);
-  $('startBest').textContent = best ? TEXT.best(best.total) : '';
+  const cupHoles = CONFIG.tournament.holes.length;
+  $('tagline').textContent = player ? TEXT.hello(player.name) + ' ' + TEXT.cupGoal(cupHoles) : CONFIG.tagline;
+  const best = player ? [...new Set([cupHoles, HOLES.length])].map(n => [n, bestOf(n)]).filter(b => b[1]).map(([n, e]) => [n, e.total]) : [];
+  $('startBest').textContent = best.length ? TEXT.best(best) : '';
   if (!player) {
     look = loadLook(); $('nameInput').value = ''; $('known').textContent = '';
     for (const p of Object.values(store.get('players') || {}).reverse().slice(0, 6)) {
@@ -742,16 +774,15 @@ function goStart() {
 }
 function goCustom(isNew) {
   creating = isNew === true;
-  showScreen('custom'); placeGolfer(0, 468); setState('custom'); snapCamera(); buildOptions(); $('rows').scrollTop = 0;
+  showScreen('custom'); placeGolfer(HOLES[0], 468); setState('custom'); snapCamera(); buildOptions(); $('rows').scrollTop = 0;
   $('customTitle').textContent = creating ? TEXT.createFor(player.name) : TEXT.customize;
   if (creating) randomLook();
 }
-function newGame() { mode = 'round'; scores = []; startHole(0); }
-function newTraining() { mode = 'training'; startHole(0); }
+function newGame() { mode = 'round'; course = HOLES; scores = []; startHole(0); }
 function newCup() {
-  mode = 'cup'; scores = [];
+  mode = 'cup'; scores = []; course = CONFIG.tournament.holes.map(n => HOLES[n - 1]);
   cup = CONFIG.tournament.rivals.map(r => {
-    const s = HOLES.map(h => h.par), min = HOLES.map(h => h.par - 1), max = HOLES.map(h => h.par + 4);
+    const s = course.map(h => h.par), min = course.map(h => h.par - 1), max = course.map(h => h.par + 4);
     const bump = d => { for (let t = 0; t < 99; t++) { const i = Math.random() * s.length | 0; if (s[i] + d >= min[i] && s[i] + d <= max[i]) { s[i] += d; return; } } };
     const over = Math.round(rnd(r.over[0] - .49, r.over[1] + .49));
     for (let i = 0; i < 2; i++) { bump(1); bump(-1); }                  // some ups and downs
@@ -766,24 +797,26 @@ function standings(n) {
 }
 function showCup() {
   const T = CONFIG.tournament;
-  $('cupTitle').textContent = TEXT.cup; $('cupText').textContent = TEXT.cupText(T.rivals.length, player.vip ? T.prize : T.guestPrize);
-  const c = $('prizeCanvas').getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 390, 540); c.translate(190, 500); c.scale(4.3, 4.3);
-  SCENERY[player.vip ? 'prizeBag' : 'trophy'](c); $('cup').hidden = false;
+  $('cupTitle').textContent = TEXT.cupTitle; $('cupText').textContent = TEXT.cupText(T.holes.length); $('cupRivals').textContent = TEXT.cupRivals(T.rivals.map(r => r.name));
+  const c = $('prizeCanvas').getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 390, 540); c.translate(195, 470);
+  for (let i = 0; i < 12; i++) { c.fillStyle = 'rgba(255,209,102,.38)'; c.beginPath(); c.moveTo(0, -190); c.arc(0, -190, 280, i * TAU / 12, (i + .5) * TAU / 12); c.fill(); }
+  c.scale(3.9, 3.9); drawGiftBox(c); drawGiftLid(c); $('cup').hidden = false; sound.fanfare();
 }
 let resetArmed = false;
 function showBoard() {
   resetArmed = false; $('resetBtn').textContent = TEXT.reset; $('boardTitle').textContent = TEXT.board;
-  const list = $('boardList'), rows = board().slice(0, 20), par = coursePar(); list.textContent = '';
-  if (!rows.length) { const p = document.createElement('p'); p.textContent = TEXT.boardEmpty; list.append(p); }
-  else {
+  const list = $('boardList'), all = board(), groups = [...new Set(all.map(entryHoles))].sort((a, b) => a - b); list.textContent = '';
+  if (!all.length) { const p = document.createElement('p'); p.textContent = TEXT.boardEmpty; list.append(p); }
+  for (const n of groups) {                               // 3 and 6 holes cannot be compared
+    const rows = all.filter(e => entryHoles(e) === n).slice(0, 20), h3 = document.createElement('h3'); h3.textContent = TEXT.holes(n);
     const t = document.createElement('table'), head = t.insertRow();
     for (const h of TEXT.boardHead) { const th = document.createElement('th'); th.textContent = h; head.append(th); }
     rows.forEach((e, i) => {
-      const tr = t.insertRow(), d = e.total - par; if (player && e.key === player.key) tr.className = 'me';
+      const tr = t.insertRow(), d = e.total - (e.par || sum(HOLES.map(h => h.par))); if (player && e.key === player.key) tr.className = 'me';
       for (const v of [rows.findIndex(o => o.total === e.total) + 1 + '.', e.name, e.total, d > 0 ? '+' + d : d === 0 ? '±0' : '−' + -d,
         e.mode === 'cup' ? e.won ? TEXT.modeCupWon : TEXT.modeCup : TEXT.modeRound, new Date(e.date).toLocaleDateString('de-CH')]) tr.insertCell().textContent = v;
     });
-    list.append(t);
+    list.append(h3, t);
   }
   $('board').hidden = false;
 }
@@ -791,14 +824,15 @@ function showBoard() {
 function resetAll() {
   if (!resetArmed) { resetArmed = true; $('resetBtn').textContent = TEXT.resetSure; return; }
   for (const k of ['players', 'board', 'best', 'golfer']) { try { localStorage.removeItem('andi-golf-' + k); } catch (_) {} }
-  player = null; goStart();
+  player = andiCache = null; goStart();
 }
 
 function goFinal() {
-  showScreen('final'); placeGolfer(HOLES.length - 1, HOLES[HOLES.length - 1].party - 78); golfer.mode = 'cheer';
+  const stage = HOLES[HOLES.length - 1];                  // the party is always on the birthday hole
+  showScreen('final'); placeGolfer(stage, stage.party - 78, course.length - 1); golfer.mode = 'cheer';
   setState('final'); snapCamera();
-  const total = sum(scores), before = board().find(e => e.key === player.key), record = !before || total < before.total;
-  const place = mode === 'cup' ? standings(HOLES.length).findIndex(p => p.me) + 1 : 0, won = place === 1;
+  const total = sum(scores), before = bestOf(course.length), record = !before || total < before.total;
+  const place = mode === 'cup' ? standings(course.length).findIndex(p => p.me) + 1 : 0, won = place === 1;
   const rank = addToBoard(total, won);
   trophy = won && !player.vip;
   if (won && player.vip) { player.bag = true; savePlayer(); }
@@ -816,13 +850,45 @@ function goFinal() {
   };
   ceremony = mode === 'cup' && !won;
   if (mode === 'cup') {
-    const T = CONFIG.tournament, text = won ? player.vip ? T.prizeWon : T.guestPrizeWon : player.bag ? TEXT.cupLostOwned : TEXT.cupLost(player.vip ? T.prize : T.guestPrize);
+    const T = CONFIG.tournament, text = won ? player.vip ? T.prizeWon : T.guestPrizeWon : player.bag ? TEXT.cupLostOwned : TEXT.cupLost;
     fill(won ? TEXT.cupWon : TEXT.guestTitle(player.name), TEXT.place(place), player.vip ? [text] : [text, ...lines], player.vip ? TEXT.onward : again, player.vip ? birthday : null);
-    if (won) { party(); sound.fanfare(); }
+    if (won) startReveal(player.vip ? birthday : party);
   } else if (player.vip) birthday();
   else { fill(TEXT.guestTitle(player.name), TEXT.guestMsg, lines, again); party(); sound.fanfare(); }
 }
 let finalNext = null, ceremony = false;                   // ceremony: calm scene when the cup was not won
+
+/* ---------- the big reveal: tap the present, the main prize appears ---------- */
+const calmMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const SHAKE = 1.3;                                        // seconds of drum roll before the lid flies off
+function startReveal(next) {
+  reveal = { t: 0, open: false, done: false, bits: [], next };
+  $('final').hidden = true; $('reveal').hidden = false; $('giftBtn').hidden = false; $('revealNext').hidden = true;
+  $('revealTitle').textContent = TEXT.cupWon; $('revealText').textContent = TEXT.revealText;
+  $('giftBtn').focus({ preventScroll: true }); sound.fanfare();
+}
+function openGift() {
+  if (!reveal || reveal.open) return;
+  reveal.open = true; reveal.t = 0; $('giftBtn').hidden = true; sound.drumroll(SHAKE);
+}
+function endReveal() {
+  const next = reveal.next; reveal = null; $('reveal').hidden = true; $('final').hidden = false; next();
+}
+function updateReveal(dt) {
+  const R = reveal, C = ['#ef7f73', '#ffd166', '#7cc6b8', '#8fa8e0', '#ffffff'], u = HH / 400;
+  const bit = (x, y, vx, vy) => R.bits.push({ x, y, vx, vy, r: rnd(0, TAU), vr: rnd(-7, 7), size: rnd(3, 6) * u, color: pick(C) });
+  R.t += dt;
+  if (R.open && !R.done && R.t >= SHAKE) {
+    R.done = true; const T = CONFIG.tournament;
+    $('revealTitle').textContent = player.vip ? T.prize : T.guestPrize; $('revealText').textContent = player.vip ? T.prizeWon : T.guestPrizeWon;
+    sound.holed(); sound.fanfare();
+    for (let i = 0; i < 130; i++) bit(W / 2, HH * .55, rnd(-1, 1) * W * .6, -rnd(.3, 1.25) * HH);
+  }
+  if (R.done && Math.random() < dt * 25) bit(rnd(0, W), -10, rnd(-20, 20), 40);
+  if (R.done && R.t > SHAKE + 1.6 && $('revealNext').hidden) { $('revealNext').hidden = false; $('revealNext').focus({ preventScroll: true }); }
+  for (const p of R.bits) { p.vx *= 1 - 1.3 * dt; p.vy = Math.min(p.vy + 520 * u * dt, 110 * u); p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; }
+  R.bits = R.bits.filter(p => p.y < HH + 20);
+}
 
 /* ---------- customise ---------- */
 function buildOptions() {
@@ -848,12 +914,13 @@ function randomLook() {
 }
 
 function startHole(i) {
-  H = buildHole(mode === 'training' ? TRAINING : HOLES[i]); H.index = i; wasDropped = false; theme = THEMES[H.def.theme];
+  H = buildHole(course[i]); H.index = i; theme = THEMES[H.def.theme];
   ball = newBall(H, H.def.tee);
   strokes = 0; aim = drag = null; particles = []; trail = [];
   golfer = { x: ball.x - 8, face: 1, mode: 'idle', arm: .17, wrist: 0, phase: 0, t: 0, target: null };
   showScreen('game'); introLen = 1.9 + (H.cup - H.def.tee) / 1300;
   setState('intro'); snapCamera(H.cup, true); updateHud(); showHint(null);
+  if (mode === 'cup') toast(TEXT.holeOf(i + 1, course.length));
 }
 
 const holeDir = () => H.cup >= ball.x ? 1 : -1;
@@ -862,11 +929,7 @@ const onGreen = () => H.surface(ball.x) === 'green';
 function beginAim() {
   setState('aim');
   golfer.mode = 'idle'; golfer.face = holeDir(); golfer.x = ball.x - 8 * golfer.face; golfer.target = null;
-  if (mode === 'training') {
-    const s = H.surface(ball.x);
-    showHint(!strokes ? TEXT.hintSwing : wasDropped ? TEXT.hintDrop : { green: TEXT.hintPutt, sand: TEXT.hintSand, rough: TEXT.hintRough }[s] || TEXT.hintFairway);
-    wasDropped = false;
-  } else if (H.def.hint && strokes === 0) showHint(TEXT.hintSwing);
+  if (H.def.hint && strokes === 0) showHint(TEXT.hintSwing);
   else if (onGreen() && !puttHintSeen) showHint(TEXT.hintPutt);
 }
 
@@ -906,9 +969,9 @@ function onBallEvent(e) {
     if (e.type === 'water') burst(ball.x, ball.y, 'water', 34, 0);
     if (e.type === 'water') sound.splash(); else sound.out();
     toast(e.type === 'water' ? TEXT.water : TEXT.out);
-    strokes++; if (mode !== 'training') strokes = Math.min(strokes, CONFIG.maxStrokes);
+    strokes = Math.min(strokes + 1, CONFIG.maxStrokes);
     const x = e.type === 'water' ? dropSpot(ball.x) : shotFrom; ball = newBall(H, x); trail = [];
-    if (e.type === 'water') { ball.drop = 1; wasDropped = true; }
+    if (e.type === 'water') ball.drop = 1;
   } else {
     const s = H.surface(ball.x);
     if (s === 'sand') toast(TEXT.sand);
@@ -943,9 +1006,8 @@ function walkTo(x) { golfer.target = x; golfer.mode = 'walk'; golfer.face = x >=
 
 function finishHole(holed) {
   setState('done');
-  const training = mode === 'training', inCup = mode === 'cup', table = $('resTable'); table.textContent = '';
-  table.hidden = training; table.className = inCup ? 'cup' : ''; $('resHome').hidden = !training;
-  if (!training) scores[H.index] = strokes;
+  const inCup = mode === 'cup', table = $('resTable'); table.textContent = '';
+  table.className = inCup ? 'cup' : ''; scores[H.index] = strokes;
   $('resTitle').textContent = holed ? TEXT.score(strokes, H.def.par) : TEXT.maxed;
   $('resText').textContent = (holed ? '' : TEXT.maxedText + ' ') + TEXT.strokeLine(strokes, H.def.par);
   const done = scores.length;
@@ -953,23 +1015,23 @@ function finishHole(holed) {
     const tr = table.insertRow(), th = document.createElement('th'); th.textContent = label; tr.append(th); if (me) tr.className = 'me';
     cells.forEach((v, i) => { const c = document.createElement(cls ? 'td' : 'th'); c.textContent = v; if (cls) c.className = cls(i); tr.append(c); });
   };
-  const pars = HOLES.map(h => h.par);
-  row(TEXT.hole, [...HOLES.map((_, i) => i + 1), TEXT.total]);
+  const pars = course.map(h => h.par);
+  row(TEXT.hole, [...course.map((_, i) => i + 1), TEXT.total]);
   row(TEXT.par, [...pars, sum(pars.slice(0, done))], () => '');
-  const line = (name, s, me) => row(name, [...HOLES.map((_, i) => i < done ? s[i] : '–'), sum(s.slice(0, done))], i =>
+  const line = (name, s, me) => row(name, [...course.map((_, i) => i < done ? s[i] : '–'), sum(s.slice(0, done))], i =>
     (i >= done ? '' : s[i] < pars[i] ? 'under' : s[i] > pars[i] ? 'over' : '') + (me && i === H.index ? ' now' : ''), me);
   if (inCup) standings(done).forEach((p, i) => line(`${i + 1}. ${p.name}`, p.scores, p.me));
-  else if (!training) line(player.name, scores, true);
-  if (training) { $('resText').textContent = TEXT.trainDone; $('againBtn').textContent = TEXT.trainAgain; } else
-  $('againBtn').textContent = H.index === HOLES.length - 1 ? TEXT.party : TEXT.next;
+  else line(player.name, scores, true);
+  $('againBtn').textContent = H.index < course.length - 1 ? TEXT.next : inCup ? TEXT.ceremony : TEXT.party;
   $('result').hidden = false;
   $('againBtn').focus({ preventScroll: true });
 }
-function nextHole() { if (mode === 'training') startHole(0); else if (H.index === HOLES.length - 1) goFinal(); else startHole(H.index + 1); }
+function nextHole() { if (H.index === course.length - 1) goFinal(); else startHole(H.index + 1); }
 
 /* ---------- update ---------- */
 function update(dt) {
   now += dt; stateT += dt; golfer.t += dt;
+  if (reveal) return updateReveal(dt);
   if (state === 'intro' && stateT > introLen) beginAim();
   if (state === 'menu') {                                 // practice swings on the start screen
     const k = stateT % 7;
@@ -1003,7 +1065,7 @@ function update(dt) {
   }
   if (state === 'settle' && stateT > (ball.drop ? 1.35 : .55)) {
     if (ball.drop) { ball.drop = 0; ball.y = H.y(ball.x) - PH.ballRadius; }
-    if (strokes >= CONFIG.maxStrokes && mode !== 'training') finishHole(false);
+    if (strokes >= CONFIG.maxStrokes) finishHole(false);
     else {
       const x = ball.x - 8 * holeDir();
       if (Math.abs(x - golfer.x) < 4) beginAim(); else { comeTo(x, viewW() * .62); setState('walk'); }
@@ -1151,11 +1213,10 @@ addEventListener('keydown', e => {
   if (e.key !== 'Escape' || screen_ !== 'game') return;
   if (drag) cancelDrag(); else if (state !== 'done') setMenu(!paused);
 });
-function setMenu(open) { cancelDrag(); hideToast(); paused = open; $('menu').hidden = !open; $('restartBtn').hidden = mode !== 'training'; if (open) $('resumeBtn').focus({ preventScroll: true }); }
+function setMenu(open) { cancelDrag(); hideToast(); paused = open; $('menu').hidden = !open; if (open) $('resumeBtn').focus({ preventScroll: true }); }
 const onClick = (id, fn) => { $(id).onclick = () => { sound.click(); fn(); }; };
 onClick('menuBtn', () => { if (state !== 'done') setMenu(true); });
 onClick('resumeBtn', () => setMenu(false));
-onClick('restartBtn', () => startHole(H.index));
 onClick('quitBtn', goStart);
 onClick('againBtn', nextHole);
 onClick('newBtn', newGame);
@@ -1165,11 +1226,10 @@ onClick('saveBtn', () => { player.look = { ...look }; savePlayer(); goStart(); }
 onClick('backBtn', () => { if (creating) player = null; else look = loadLook(player.look); goStart(); });   // drops unsaved changes
 onClick('replayBtn', () => finalNext());
 onClick('cupBtn', showCup); onClick('cupGo', newCup); onClick('cupBack', () => { $('cup').hidden = true; });
-onClick('trainBtn', newTraining); onClick('resHome', goStart);
 onClick('boardBtn', showBoard); onClick('boardBack', () => { $('board').hidden = true; }); onClick('resetBtn', resetAll);
 onClick('switchBtn', () => { player = null; goStart(); });
 $('whoForm').addEventListener('submit', e => { e.preventDefault(); sound.click(); login($('nameInput').value); });
-onClick('homeBtn', goStart);
+onClick('homeBtn', goStart); onClick('giftBtn', openGift); onClick('revealNext', endReveal);
 $('muteBtn').onclick = () => { sound.setMuted(!sound.muted); drawMute(); sound.click(); };
 function drawMute() {
   $('muteBtn').setAttribute('aria-label', sound.muted ? TEXT.soundOn : TEXT.soundOff);
@@ -1180,7 +1240,7 @@ function drawMute() {
 /* ---------- HUD ---------- */
 function updateHud() {
   const m = Math.abs(H.cup - ball.x) / CONFIG.unitsPerMetre;
-  $('vHole').textContent = `${H.def.label || H.index + 1} · ${TEXT.par} ${H.def.par}`;
+  $('vHole').textContent = `${H.index + 1} · ${TEXT.par} ${H.def.par}`;
   $('vStrokes').textContent = strokes;
   $('vDist').textContent = (m < 10 ? m.toFixed(1) : Math.round(m)) + ' m';
   $('windArrow').textContent = H.wind > 0 ? '→ ' : H.wind < 0 ? '← ' : '';
@@ -1193,13 +1253,13 @@ function toast(t) { $('toast').textContent = t; $('toast').classList.add('show')
 function hideToast() { clearTimeout(toastTimer); $('toast').classList.remove('show'); }
 
 for (const [id, t] of Object.entries({ gameTitle: CONFIG.gameTitle, tagline: CONFIG.tagline, newBtn: TEXT.newGame, customBtn: TEXT.customize, customTitle: TEXT.customize,
-  backBtn: TEXT.back, randomBtn: TEXT.random, saveBtn: TEXT.save, quitBtn: TEXT.home, homeBtn: TEXT.home, resHome: TEXT.home, cupBtn: TEXT.cup, trainBtn: TEXT.training, boardBtn: TEXT.board, boardBack: TEXT.back,
-  whoLabel: TEXT.who, whoBtn: TEXT.go, cupGo: TEXT.start, cupBack: TEXT.back })) $(id).textContent = t;
-$('nameInput').placeholder = TEXT.namePlaceholder;
+  backBtn: TEXT.back, randomBtn: TEXT.random, saveBtn: TEXT.save, quitBtn: TEXT.home, homeBtn: TEXT.home, cupBtn: TEXT.cup, boardBtn: TEXT.board, boardBack: TEXT.back,
+  whoLabel: TEXT.who, whoBtn: TEXT.go, cupGo: TEXT.start, cupBack: TEXT.back, revealNext: TEXT.onward })) $(id).textContent = t;
+$('nameInput').placeholder = TEXT.namePlaceholder; $('giftBtn').setAttribute('aria-label', TEXT.openGift);
 drawMute();
 $('lHole').textContent = TEXT.hole; $('lStrokes').textContent = TEXT.strokes; $('lDist').textContent = TEXT.distance; $('lWind').textContent = TEXT.wind;
 $('menuBtn').setAttribute('aria-label', TEXT.menu); $('menuTitle').textContent = TEXT.pause; $('resumeBtn').textContent = TEXT.resume;
-$('restartBtn').textContent = TEXT.restart; $('rotateText').textContent = TEXT.rotate;
+$('rotateText').textContent = TEXT.rotate;
 document.title = CONFIG.gameTitle;
 
 /* ======================================================================
@@ -1471,7 +1531,7 @@ const SCENERY = {
   sign(c) {
     box(c, -2.5, -34, 5, 38, 2, '#94694a'); box(c, -24, -56, 48, 27, 6, '#e2b98c'); box(c, -21.5, -53.5, 43, 22, 4, '#f6dcb8');
     c.fillStyle = '#6b4a33'; c.textAlign = 'center'; c.font = '800 11px ui-rounded, "Segoe UI", sans-serif';
-    c.fillText(H.def.label ? H.def.label : TEXT.hole + ' ' + (H.index + 1), 0, -42, 40); c.font = '600 7px ui-rounded, "Segoe UI", sans-serif'; c.fillText(TEXT.par + ' ' + H.def.par, 0, -34.5);
+    c.fillText(TEXT.hole + ' ' + (H.index + 1), 0, -42, 40); c.font = '600 7px ui-rounded, "Segoe UI", sans-serif'; c.fillText(TEXT.par + ' ' + H.def.par, 0, -34.5);
   },
   cow(c) {
     const chew = Math.sin(now * 5) * .8, tail = Math.sin(now * 2.3) * 5;
@@ -1483,6 +1543,78 @@ const SCENERY = {
     circle(c, 28, -37, 1.5, '#3b2a22'); oval(c, 16, -41, 4.5, 2.4, '#b98a68', -.4); box(c, 19, -23, 8, 7, 2, '#f0b94b');
   },
 };
+
+/* The big present, feet at (0,0), 84 units wide. The lid is separate so it can fly off. */
+function drawGiftBox(c) {
+  box(c, -38, -56, 76, 56, 5, '#4fa595'); box(c, -38, -56, 20, 56, 5, '#62b8a8'); c.fillStyle = '#ffd166'; c.fillRect(-7, -56, 14, 56);
+  c.fillStyle = 'rgba(30,60,60,.18)'; c.fillRect(-38, -56, 76, 5);
+}
+function drawGiftLid(c) {
+  for (const d of [-1, 1]) { oval(c, d * 15, -80, 16, 9, '#ffd166', d * -.45); oval(c, d * 15, -80, 8, 4, '#e0a63c', d * -.45); }
+  box(c, -42, -70, 84, 17, 5, '#6cc4b3'); c.fillStyle = '#ffe08a'; c.fillRect(-7, -70, 14, 17); circle(c, 0, -75, 7, '#f0b94b');
+}
+function drawReveal(c) {
+  const R = reveal, s = Math.min(HH * .5 / 95, W * .5 / 84), x = W / 2, y = HH * .79, u = R.done ? R.t - SHAKE : 0;
+  const g = c.createRadialGradient(x, HH * .55, 0, x, HH * .55, Math.max(W, HH) * .7); g.addColorStop(0, '#7a5fa8'); g.addColorStop(1, '#2b2547');
+  c.fillStyle = g; c.fillRect(0, 0, W, HH);
+  c.fillStyle = R.done ? 'rgba(255,209,102,.3)' : 'rgba(255,209,102,.1)';
+  const spin = calmMotion ? 0 : now * .15;
+  for (let i = 0; i < 14; i++) { c.beginPath(); c.moveTo(x, HH * .55); c.arc(x, HH * .55, W + HH, spin + i * TAU / 14, spin + (i + .5) * TAU / 14); c.fill(); }
+  oval(c, x, y, 62 * s, 7 * s, 'rgba(20,15,40,.35)');
+  if (R.done) {                                           // the prize rises out of the box
+    const k = clamp(u / 1.5, 0, 1), k2 = ease(clamp(u / .7, 0, 1));
+    c.save(); c.translate(x, y - Math.sin(k * Math.PI) * 48 * s); c.scale(s * lerp(.55, 1, k2), s * lerp(.55, 1, k2)); SCENERY[player.vip ? 'prizeBag' : 'trophy'](c); c.restore();
+  }
+  const gone = clamp((u - .7) / .6, 0, 1);
+  if (gone < 1) {
+    const power = calmMotion ? 0 : R.open ? R.t / SHAKE : Math.max(0, Math.sin(R.t * 2.4)) ** 6 * .45;
+    c.save(); c.translate(x, y); if (!R.done) c.rotate(Math.sin(now * 38) * .07 * power);
+    c.scale(s * .9, s * .9); c.globalAlpha = 1 - gone; drawGiftBox(c);
+    if (R.done) { c.translate(u * 120, -u * 260 + u * u * 130); c.rotate(u * 3); }
+    drawGiftLid(c); c.restore();
+  }
+  for (const p of R.bits) { c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.color; c.fillRect(-p.size, -p.size * .55, p.size * 2, p.size * 1.1); c.restore(); }
+  if (R.done && u < .4 && !calmMotion) { c.fillStyle = `rgba(255,250,235,${.8 * (1 - u / .4)})`; c.fillRect(0, 0, W, HH); }
+}
+
+/* ---------- driving range behind the start screen ---------- */
+/* The other golfers, five people at most in total: [distance from the front golfer, height above the ground, size, look]. */
+const RANGE_GOLFERS = [[-66, 33, .56, 3], [54, 33, .56, 8], [-116, 14, .74, 5], [96, 14, .74, 1]];
+const RANGE_GUEST = [[-66, 33, .56, 3], [36, 33, .56, 8], [-116, 14, .74, 5]];      // when a guest and Andi share the front
+const rangeLooks = {};
+function rangeLook(seed) {
+  if (!rangeLooks[seed]) {
+    const l = {}; let i = 0;
+    for (const k in OPTIONS) { const o = OPTIONS[k][1], v = (Array.isArray(o) ? o : Object.keys(o)).filter(q => q !== 'crown'); l[k] = v[hash(seed * 3.7 + ++i * 9.1) * v.length | 0]; }
+    rangeLooks[seed] = l;
+  }
+  return rangeLooks[seed];
+}
+/* One golfer hitting balls in an endless loop; time 0 is the start of the downswing. */
+function rangeSwing(seed) { const len = 4.5 + hash(seed + 2) * 3.5; return rangePose((now + hash(seed) * len) % len - len + 2.2); }
+function rangePose(time) {
+  const G = { mode: 'idle', arm: .17, wrist: 0, phase: 0, t: 0, time };
+  if (time > 0) {
+    const t = G.t = time, e = 1 - (1 - clamp((t - .17) / .38, 0, 1)) ** 3, back = ease(clamp((t - 1.6) / .6, 0, 1)); G.mode = t < 1.6 ? 'swing' : 'idle';
+    G.arm = t < .17 ? lerp(-1.9, .17, (t / .17) ** 2) : lerp(lerp(.17, 2.2, e), .17, back); G.wrist = t < .17 ? lerp(-1.35, 0, (t / .17) ** 2) : lerp(lerp(0, 1.5, e), 0, back);
+  } else if (time > -1.1) { const e = ease(clamp((time + 1.1) / .8, 0, 1)); G.arm = lerp(.17, -1.9, e); G.wrist = lerp(0, -1.35, e); }
+  return G;
+}
+function rangeBall(c, G) {                                // on the mat, then away in a high arc
+  const f = G.mode === 'swing' && G.t > .17 ? G.t - .17 : 0;
+  if (f) line(c, [8 + (f - .04) * 420, -3 - (f - .04) * 260 + (f - .04) ** 2 * 120, 8 + f * 420, -3 - f * 260 + f * f * 120], 4, 'rgba(255,253,247,.6)');
+  circle(c, 8 + f * 420, -3 - f * 260 + f * f * 120, 3.6, '#ffffff');
+}
+function rangeGolfer(c, x, y, s, L, G) {
+  c.save(); c.translate(x, y); c.scale(s, s); box(c, -24, -2, 50, 6, 3, '#3f7d56'); rangeBall(c, G); drawGolfer(c, L, G, now + x, 0); c.restore();
+}
+function drawRange(c, a, b) {
+  const y = H.y(0), top = y - 64, T = theme;
+  for (let i = Math.floor(a / 38) - 1; i * 38 < b + 38; i++) { const s = .4 + hash(i) * .22; c.save(); c.translate(i * 38 + hash(i + 5) * 16, top + 3); c.scale(s, s); SCENERY.tree(c, T, i); c.restore(); }
+  const g = c.createLinearGradient(0, top, 0, y); g.addColorStop(0, '#b9e29a'); g.addColorStop(1, '#8bc868'); c.fillStyle = g; c.fillRect(a, top, b - a, 80);
+  for (const up of [50, 33, 14]) { c.fillStyle = 'rgba(255,255,255,.13)'; c.fillRect(a, y - up - 4, b - a, 7); }
+  for (const [dx, up, s, seed] of player && !player.vip ? RANGE_GUEST : RANGE_GOLFERS) rangeGolfer(c, golfer.x + dx, y - up, s, rangeLook(seed), rangeSwing(seed));
+}
 
 /* ======================================================================
    World rendering
@@ -1611,7 +1743,7 @@ function drawFlag(c) {
   const wv = i => Math.sin(now * 5 - i * .5) * i * .32;
   for (let i = 0; i <= 10; i++) c.lineTo(x + blow * L * i / 10, top + i * .7 + wv(i));
   for (let i = 10; i >= 0; i--) c.lineTo(x + blow * L * i / 10, top + 23 - i * .7 + wv(i)); c.fill();
-  c.fillStyle = '#fffdf7'; c.font = '800 12px ui-rounded, "Segoe UI", sans-serif'; c.textAlign = 'center'; c.fillText(H.def.flag || H.index + 1, x + blow * 13, top + 16 + wv(4));
+  c.fillStyle = '#fffdf7'; c.font = '800 12px ui-rounded, "Segoe UI", sans-serif'; c.textAlign = 'center'; c.fillText(H.index + 1, x + blow * 13, top + 16 + wv(4));
   circle(c, x, top - 1, 2.6, '#ffd166');
 }
 
@@ -1620,7 +1752,7 @@ function drawAim(c) {
   const p = aim.power, col = p < .5 ? '#ffd166' : p < .8 ? '#f7a35c' : '#ef6f62';
   // Dotted preview, using the real physics
   const b = newBall(H, ball.x); launch(b, H, aim);
-  const steps = (aim.putt ? CONFIG.puttPreviewSeconds : mode === 'training' ? CONFIG.trainingPreviewSeconds : CONFIG.previewSeconds) / STEP_DT;
+  const steps = (aim.putt ? CONFIG.puttPreviewSeconds : CONFIG.previewSeconds) / STEP_DT;
   for (let i = 1; i < steps; i++) {
     const e = stepBall(b, H);
     if (e && e.type !== 'bounce') break;
@@ -1667,9 +1799,11 @@ function drawDragUi(c) {               // in screen pixels, under the finger
 function render() {
   const c = ctx, z = cam.z;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (reveal) return drawReveal(c);
   drawBackground(c);
   c.setTransform(dpr * z, 0, 0, dpr * z, dpr * (W / 2 - cam.x * z), dpr * (HH / 2 - cam.y * z));
   const a = cam.x - W / z / 2 - 10, b = cam.x + W / z / 2 + 10, bottom = cam.y + HH / z / 2 + 10;
+  if (state === 'menu') drawRange(c, a, b);
   for (const [kind, x, s, text] of H.def.scenery) {
     if (x < a - 230 || x > b + 230 || kind === 'sign' && screen_ !== 'game') continue;
     let y = H.y(x) + 1; for (const w of H.water) if (x > w[0] && x < w[1]) y = Math.min(y, -w[2]);   // boats and swans float
@@ -1684,6 +1818,10 @@ function render() {
   drawTerrain(c, a, b, bottom);
   drawCup(c);
   if (state === 'sunk' || state === 'done') { if (stateT < .3 && state === 'sunk') drawBall(c); }
+  if (state === 'menu') {
+    if (player && !player.vip) rangeGolfer(c, golfer.x + 72, H.y(0) + 1, 1, andiLook(), rangeSwing(7));   // Andi is there for guests too
+    c.save(); c.translate(golfer.x, H.y(golfer.x) + 1); box(c, -24, -2, 50, 6, 3, '#3f7d56'); rangeBall(c, golfer); c.restore();
+  }
   // Golfer
   c.save(); c.translate(golfer.x, H.y(golfer.x) + 1);
   oval(c, 0, 1, 17, 3, 'rgba(40,70,45,.2)', Math.atan(H.slope(golfer.x)));
